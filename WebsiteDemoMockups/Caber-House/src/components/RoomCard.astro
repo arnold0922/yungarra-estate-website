@@ -1,0 +1,95 @@
+---
+import type { accommodation } from '../data/site';
+
+type Room = (typeof accommodation.rooms)[number];
+
+interface Props {
+  room: Room;
+  variant?: 'link' | 'display' | 'booking';
+}
+
+const { room, variant = 'link' } = Astro.props;
+const showCta = variant === 'booking' && 'cta' in room && room.cta;
+---
+
+<div class:list={['room-column', variant === 'booking' && 'room-column-booking']}>
+  <article
+    id={room.id}
+    class="room-card flex flex-col overflow-hidden rounded-2xl border border-primary/10 bg-white shadow-md"
+    data-room-id={room.id}
+    data-room-name={room.name}
+  >
+    <div class="room-card-image-wrap">
+      <img
+        src={room.image}
+        alt={room.imageAlt}
+        class="aspect-[4/3] w-full object-cover"
+        loading="lazy"
+        width="600"
+        height="450"
+      />
+    </div>
+    <div class="flex flex-1 flex-col p-6 md:p-7">
+      <h3 class="font-display text-2xl font-bold text-secondary">{room.name}</h3>
+      <p class="mt-2 text-muted">{room.beds}</p>
+      <p class="mt-1 text-sm text-muted">Maximum {room.maxGuests} guests</p>
+      <ul class="mt-4 space-y-2">
+        {room.highlights.map((item) => (
+          <li class="flex items-start gap-2 text-sm text-secondary">
+            <svg class="mt-0.5 h-4 w-4 shrink-0 text-primary" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+            </svg>
+            {item}
+          </li>
+        ))}
+      </ul>
+      {variant === 'link' && (
+        <a href={`/rooms#${room.id}`} class="btn-outline mt-6 w-full text-center">View Room Details</a>
+      )}
+    </div>
+  </article>
+
+  {showCta && (
+    <button
+      type="button"
+      class="room-cta btn-primary w-full"
+      data-room-cta={room.cta.action}
+      data-room-id={room.id}
+      data-room-name={room.name}
+    >
+      {room.cta.label}
+    </button>
+  )}
+</div>
+
+<style>
+  .room-column-booking {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .room-card-image-wrap {
+    overflow: hidden;
+  }
+
+  .room-card:hover .room-card-image-wrap img {
+    transform: scale(1.03);
+    transition: transform 0.4s ease;
+  }
+
+  .room-card-image-wrap img {
+    transition: transform 0.4s ease;
+  }
+
+  .room-card.is-selected {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(61, 107, 79, 0.2), 0 12px 32px rgba(31, 42, 36, 0.1);
+  }
+
+  .room-cta {
+    border-radius: 0.75rem;
+    padding: 0.85rem 1.5rem;
+    font-size: 1rem;
+  }
+</style>

@@ -1,0 +1,80 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { location, site, socialLinks } from '../data/site';
+---
+
+<PageLayout
+  title={`Location | ${site.name}`}
+  description="Caber House is at 36 Ophir Road, Mount Barker WA — 3km from town, 50km from Albany and Denmark, with Stirling Range views."
+>
+  <section class="bg-surface">
+    <div class="mx-auto max-w-7xl px-4 py-16 md:px-6 md:py-20">
+      <p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Great Southern WA</p>
+      <h1 class="mt-2 font-display text-4xl font-bold text-secondary md:text-5xl">{location.title}</h1>
+      <p class="mt-4 text-lg font-medium text-secondary">{site.address.full}</p>
+      <p class="mt-2 text-muted">
+        Contact: {site.owner}: <a href={`tel:${site.phone}`} class="text-primary hover:underline">{site.phoneDisplay}</a>;
+        <a href={`mailto:${site.email}`} class="text-primary hover:underline">{site.email}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section-pad">
+    <div class="mx-auto grid max-w-7xl gap-12 px-4 md:grid-cols-2 md:px-6">
+      <div>
+        <p class="text-lg text-muted">{location.intro}</p>
+        <div class="mt-6 space-y-4 text-muted">
+          {location.paragraphs.map((p) => <p>{p}</p>)}
+        </div>
+
+        <div class="mt-8 grid grid-cols-2 gap-4">
+          {location.highlights.map((item) => (
+            <div class="rounded-xl border border-gray-200 bg-surface p-4">
+              <p class="font-semibold text-secondary">{item.label}</p>
+              <p class="mt-1 text-sm text-primary">{item.distance}</p>
+            </div>
+          ))}
+        </div>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={socialLinks.googleMaps} target="_blank" rel="noopener noreferrer" class="btn-primary">
+            Open Google Maps
+          </a>
+          <a href={socialLinks.visitorCentre} target="_blank" rel="noopener noreferrer" class="btn-outline">
+            Mount Barker Visitor Centre
+          </a>
+        </div>
+      </div>
+
+      <div class="overflow-hidden rounded-2xl border border-gray-200 shadow-sm">
+        <iframe
+          title="Caber House location on Google Maps"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3234.5!2d117.65045!3d-34.64771!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzTCsDM4JzUxLjgiUyAxMTfCsDM5JzAxLjYiRQ!5e0!3m2!1sen!2sau!4v1710000000000!5m2!1sen!2sau"
+          class="h-[400px] w-full border-0 md:h-[500px]"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section class="relative overflow-hidden">
+    <img
+      src="/images/gallery-3.jpg"
+      alt="Views from Caber House near Mount Barker"
+      class="absolute inset-0 h-full w-full object-cover"
+      loading="lazy"
+    />
+    <div class="absolute inset-0 bg-secondary/70" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-4xl px-4 py-20 text-center md:px-6">
+      <h2 class="font-display text-3xl font-bold text-white md:text-4xl">
+        Your base for the Great Southern
+      </h2>
+      <p class="mt-4 text-lg text-white/90">
+        From wildflower walks to premium wineries, from the Granite Skywalk to coastal Denmark — everything starts at Caber House.
+      </p>
+      <a href="/rooms" class="btn-accent mt-8 inline-flex">View Guest Rooms</a>
+    </div>
+  </section>
+</PageLayout>

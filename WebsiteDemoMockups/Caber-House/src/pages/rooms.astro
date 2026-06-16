@@ -1,0 +1,198 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import RoomCard from '../components/RoomCard.astro';
+import DateSearchWidget from '../components/DateSearchWidget.astro';
+import { accommodation, booking, roomAmenities, site } from '../data/site';
+---
+
+<PageLayout
+  title={`Guest Rooms | ${site.name}`}
+  description="Two spacious guest rooms at Caber House B&B — Twin and Queen rooms with private bathrooms, balconies, breakfast provisions and underfloor heating."
+>
+  <section class="rooms-page">
+    <div class="mx-auto max-w-5xl px-4 py-12 md:px-6 md:py-16">
+      <header class="rooms-header">
+        <p class="rooms-eyebrow">Accommodation</p>
+        <h1 class="rooms-title">Guest Rooms</h1>
+        <p class="rooms-intro">
+          Each guest room is delightfully different in colour and style and situated in the guest wing which has its own entry.
+          Both are spacious with their own ensuite bathrooms and private decks.
+        </p>
+        <p class="rooms-sub">
+          Choose between the <strong>Twin room</strong> with king single beds or the <strong>Queen room</strong> — each for up to 2 guests, with breakfast provisions included.
+        </p>
+      </header>
+
+      <DateSearchWidget id="rooms-date-search" layout="horizontal" class="rooms-search" />
+
+      <div class="rooms-grid">
+        {accommodation.rooms.map((room) => (
+          <RoomCard room={room} variant="booking" />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-surface section-pad">
+    <div class="mx-auto max-w-7xl px-4 md:px-6">
+      <div class="grid gap-12 lg:grid-cols-2">
+        <div>
+          <h2 class="font-display text-3xl font-bold text-secondary">Room Amenities</h2>
+          <ul class="mt-6 space-y-3">
+            {roomAmenities.map((item) => (
+              <li class="flex items-start gap-3 text-muted">
+                <svg class="mt-1 h-5 w-5 shrink-0 text-primary" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                </svg>
+                {item}
+              </li>
+            ))}
+          </ul>
+          <p class="mt-6 text-sm text-muted">
+            We accept payment by {booking.paymentMethods.join(', ')}.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-primary/10 bg-white p-8 shadow-sm">
+          <h2 class="font-display text-3xl font-bold text-secondary">{booking.title}</h2>
+          <ol class="mt-6 space-y-4">
+            {booking.steps.map((step, i) => (
+              <li class="flex gap-4">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
+                  {i + 1}
+                </span>
+                <p class="pt-1 text-muted">{step}</p>
+              </li>
+            ))}
+          </ol>
+
+          <div class="mt-8 border-t border-gray-100 pt-6">
+            <h3 class="font-display text-xl font-semibold text-secondary">Booking Conditions</h3>
+            <dl class="mt-4 space-y-3 text-sm text-muted">
+              <div>
+                <dt class="font-semibold text-secondary">Deposit</dt>
+                <dd>{booking.conditions.deposit}</dd>
+              </div>
+              <div>
+                <dt class="font-semibold text-secondary">Check-in</dt>
+                <dd>{booking.conditions.checkIn}</dd>
+              </div>
+              <div>
+                <dt class="font-semibold text-secondary">Check-out</dt>
+                <dd>{booking.conditions.checkOut}</dd>
+              </div>
+              <div>
+                <dt class="font-semibold text-secondary">Cancellation</dt>
+                <dd>{booking.conditions.cancellation}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href={`tel:${site.phone}`} class="btn-primary">Call {site.phoneDisplay}</a>
+            <a href={`mailto:${site.email}`} class="btn-outline">Email to Book</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</PageLayout>
+
+<script>
+  function initRoomBooking() {
+    document.querySelectorAll<HTMLButtonElement>('[data-room-cta]').forEach((btn) => {
+      if (btn.dataset.ready === 'true') return;
+      btn.dataset.ready = 'true';
+
+      btn.addEventListener('click', () => {
+        const roomId = btn.dataset.roomId;
+        const roomName = btn.dataset.roomName;
+        const action = btn.dataset.roomCta;
+        if (!roomId || !roomName) return;
+
+        document.querySelectorAll('.room-card.is-selected').forEach((el) => el.classList.remove('is-selected'));
+        document.querySelector(`#${roomId}`)?.classList.add('is-selected');
+
+        if (action === 'enquire') {
+          window.location.href = `/contact?room=${encodeURIComponent(roomName)}`;
+          return;
+        }
+
+        document.dispatchEvent(
+          new CustomEvent('caber:select-room', { detail: { roomId, roomName } }),
+        );
+
+        const widget = document.querySelector('[data-date-search="rooms-date-search"]');
+        widget?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+
+    const hash = window.location.hash.replace('#', '');
+    if (hash === 'twin' || hash === 'queen') {
+      document.querySelector<HTMLButtonElement>(`[data-room-cta][data-room-id="${hash}"]`)?.click();
+    }
+  }
+
+  initRoomBooking();
+  document.addEventListener('astro:page-load', initRoomBooking);
+</script>
+
+<style>
+  .rooms-page {
+    background: var(--color-surface);
+  }
+
+  .rooms-header {
+    text-align: center;
+    max-width: 42rem;
+    margin: 0 auto;
+  }
+
+  .rooms-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+    margin: 0;
+  }
+
+  .rooms-title {
+    margin: 0.6rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--color-secondary);
+  }
+
+  .rooms-intro,
+  .rooms-sub {
+    margin: 1.1rem 0 0;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--color-muted);
+  }
+
+  .rooms-sub strong {
+    color: var(--color-secondary);
+    font-weight: 700;
+  }
+
+  .rooms-search {
+    margin-top: 2rem;
+  }
+
+  .rooms-grid {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .rooms-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem;
+    }
+  }
+</style>

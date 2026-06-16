@@ -1,0 +1,73 @@
+---
+import { navLinks, site, socialLinks } from '../data/site';
+---
+
+<footer class="bg-secondary text-white">
+  <div class="section-pad mx-auto max-w-7xl px-4 md:px-6">
+    <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <a href="/" class="brand-mark inline-flex flex-col no-underline">
+          <span class="text-2xl font-bold text-white">{site.name}</span>
+          <span class="text-sm font-semibold uppercase tracking-[0.15em] text-accent-light">Bed & Breakfast</span>
+        </a>
+        <p class="mt-4 text-sm text-gray-300">
+          The perfect base for exploring the Great Southern — Albany, Denmark and the Porongurup & Stirling Ranges.
+        </p>
+        <p class="mt-3 text-xs text-gray-400">{site.registration}</p>
+      </div>
+
+      <div>
+        <h3 class="font-display text-lg font-semibold">Explore</h3>
+        <ul class="mt-4 space-y-2 text-sm text-gray-300">
+          {navLinks.map((link) => (
+            <li>
+              <a href={link.href} class="transition hover:text-accent-light">{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="font-display text-lg font-semibold">Visit Us</h3>
+        <address class="mt-4 space-y-1 text-sm not-italic text-gray-300">
+          <p>{site.address.street}</p>
+          <p>{site.address.suburb}, {site.address.state}</p>
+          <p>{site.address.postcode}</p>
+        </address>
+        <a
+          href={socialLinks.googleMaps}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-3 inline-block text-sm text-accent-light hover:underline"
+        >
+          Open in Google Maps
+        </a>
+      </div>
+
+      <div>
+        <h3 class="font-display text-lg font-semibold">Contact {site.owner}</h3>
+        <a href={`tel:${site.phone}`} class="mt-4 block font-display text-2xl font-bold text-accent-light hover:underline">
+          {site.phoneDisplay}
+        </a>
+        <a href={`mailto:${site.email}`} class="mt-2 block text-sm text-gray-300 hover:text-white">
+          {site.email}
+        </a>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="/rooms" class="btn-accent text-sm">View Rooms</a>
+          <a
+            href={socialLinks.visitorCentre}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-outline border-white/30 text-white hover:bg-white hover:text-secondary text-sm"
+          >
+            Visitor Centre
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-12 border-t border-white/10 pt-6 text-center text-sm text-gray-400">
+      © {new Date().getFullYear()} {site.name}. All rights reserved.
+    </div>
+  </div>
+</footer>

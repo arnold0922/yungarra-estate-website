@@ -1,0 +1,53 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import ShowcaseCarousel from '../components/ShowcaseCarousel.astro';
+import { arts, artsGallery, site } from '../data/site';
+---
+
+<PageLayout
+  title={`Arts & crafts | ${site.name}`}
+  description="Arts and crafts by Sheryl Dwyer at Caber House Bed & Breakfast, Mount Barker Western Australia."
+>
+  <section class="bg-surface">
+    <div class="mx-auto max-w-7xl px-4 py-16 md:px-6 md:py-20">
+      <p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Handmade in the Great Southern</p>
+      <h1 class="mt-2 font-display text-4xl font-bold text-secondary md:text-5xl">{arts.title}</h1>
+      <p class="mt-6 max-w-3xl text-lg text-muted">{arts.intro}</p>
+    </div>
+  </section>
+
+  <ShowcaseCarousel
+    photos={artsGallery}
+    variant="overlay"
+    showNavigation={false}
+    intervalMs={5000}
+    transitionMs={2000}
+  />
+
+  <section class="section-pad">
+    <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 md:grid-cols-2 md:px-6">
+      <img
+        src="/images/gallery-2.jpg"
+        alt="Arts and crafts at Caber House"
+        class="aspect-[4/3] w-full rounded-2xl object-cover shadow-xl"
+        loading="lazy"
+      />
+      <div>
+        <h2 class="font-display text-3xl font-bold text-secondary">Crafted with care</h2>
+        <p class="mt-6 text-lg text-muted">
+          Sheryl's arts and crafts reflect the beauty of Western Australia's Great Southern region — from the Stirling Range to the coastal towns of Albany and Denmark.
+        </p>
+        <p class="mt-4 text-muted">{arts.note}</p>
+        <div class="mt-8 rounded-2xl border border-primary/20 bg-surface p-6">
+          <p class="font-display text-xl font-semibold text-secondary">Contact Sheryl</p>
+          <p class="mt-2 text-muted">
+            <a href={`tel:${site.phone}`} class="text-primary hover:underline">{site.phoneDisplay}</a>
+            ·
+            <a href={`mailto:${site.email}`} class="text-primary hover:underline">{site.email}</a>
+          </p>
+        </div>
+        <a href="/contact" class="btn-primary mt-8 inline-flex">Get in Touch</a>
+      </div>
+    </div>
+  </section>
+</PageLayout>

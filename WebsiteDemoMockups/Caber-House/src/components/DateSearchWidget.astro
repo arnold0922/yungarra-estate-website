@@ -1,0 +1,473 @@
+---
+interface Props {
+  class?: string;
+  id?: string;
+  layout?: 'vertical' | 'horizontal';
+}
+
+const {
+  class: className,
+  id = `date-search-${Math.random().toString(36).slice(2, 9)}`,
+  layout = 'vertical',
+} = Astro.props;
+const formId = `${id}-form`;
+const checkInId = `${id}-check-in`;
+const checkOutId = `${id}-check-out`;
+const adultsId = `${id}-adults`;
+const roomId = `${id}-room`;
+---
+
+<div
+  class:list={['date-search-widget', layout === 'horizontal' && 'is-horizontal', className]}
+  data-date-search={id}
+>
+  {layout === 'vertical' && <h2 class="date-search-title">Select Dates</h2>}
+
+  <form id={formId} class="date-search-form" novalidate>
+    <div class="date-search-field">
+      <label for={checkInId}>Check-In</label>
+      <div class="date-search-input-wrap">
+        <input
+          type="text"
+          id={checkInId}
+          name="checkInDisplay"
+          placeholder="DD MM YYYY"
+          required
+          readonly
+          class="date-search-input date-search-display"
+          autocomplete="off"
+        />
+        <input type="date" class="date-search-picker" data-for={checkInId} tabindex="-1" aria-hidden="true" />
+        <span class="date-search-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+        </span>
+      </div>
+    </div>
+
+    <div class="date-search-field">
+      <label for={checkOutId}>Check-Out</label>
+      <div class="date-search-input-wrap">
+        <input
+          type="text"
+          id={checkOutId}
+          name="checkOutDisplay"
+          placeholder="DD MM YYYY"
+          required
+          readonly
+          class="date-search-input date-search-display"
+          autocomplete="off"
+        />
+        <input type="date" class="date-search-picker" data-for={checkOutId} tabindex="-1" aria-hidden="true" />
+        <span class="date-search-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+        </span>
+      </div>
+    </div>
+
+    <div class="date-search-field">
+      <label for={adultsId}>Adults</label>
+      <div class="date-search-input-wrap date-search-stepper">
+        <input
+          type="number"
+          id={adultsId}
+          name="adults"
+          value="1"
+          min="1"
+          max="2"
+          required
+          class="date-search-input date-search-number"
+        />
+        <div class="date-search-stepper-btns">
+          <button type="button" class="date-search-step" data-step="up" aria-label="Increase adults">
+            <svg viewBox="0 0 12 8" fill="currentColor"><path d="M6 0l6 8H0z" /></svg>
+          </button>
+          <button type="button" class="date-search-step" data-step="down" aria-label="Decrease adults">
+            <svg viewBox="0 0 12 8" fill="currentColor"><path d="M6 8L0 0h12z" /></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="date-search-field">
+      <label for={roomId}>Room</label>
+      <div class="date-search-input-wrap">
+        <select id={roomId} name="room" class="date-search-input date-search-select" required={layout === 'vertical'}>
+          <option value="">Choose a room</option>
+          <option value="Twin Room">Twin Room</option>
+          <option value="Queen Room">Queen Room</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="date-search-field date-search-field--action">
+      <label class="date-search-label-spacer" aria-hidden="true">&nbsp;</label>
+      <button type="submit" class="date-search-submit">Search</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  function formatDisplay(iso: string) {
+    const [y, m, d] = iso.split('-');
+    return `${d} ${m} ${y}`;
+  }
+
+  function initDateSearchWidgets() {
+    document.querySelectorAll<HTMLElement>('[data-date-search]').forEach((root) => {
+      if (root.dataset.ready === 'true') return;
+      root.dataset.ready = 'true';
+
+      const form = root.querySelector('form');
+      if (!form) return;
+
+      const pickers = root.querySelectorAll<HTMLInputElement>('.date-search-picker');
+      const today = new Date().toISOString().split('T')[0];
+
+      pickers.forEach((picker) => {
+        const displayId = picker.dataset.for;
+        const display = displayId ? root.querySelector<HTMLInputElement>(`#${displayId}`) : null;
+        if (!display) return;
+
+        picker.min = today;
+
+        const openPicker = () => {
+          picker.showPicker?.();
+          picker.focus();
+          picker.click();
+        };
+
+        display.addEventListener('click', openPicker);
+        display.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openPicker();
+          }
+        });
+
+        picker.addEventListener('change', () => {
+          if (picker.value) {
+            display.value = formatDisplay(picker.value);
+            display.setCustomValidity('');
+          }
+        });
+      });
+
+      const firstPicker = root.querySelectorAll<HTMLInputElement>('.date-search-picker')[0];
+      const secondPicker = root.querySelectorAll<HTMLInputElement>('.date-search-picker')[1];
+
+      firstPicker?.addEventListener('change', () => {
+        if (secondPicker && firstPicker.value) {
+          secondPicker.min = firstPicker.value;
+          if (secondPicker.value && secondPicker.value < firstPicker.value) {
+            secondPicker.value = firstPicker.value;
+            const display = root.querySelector<HTMLInputElement>(`#${secondPicker.dataset.for}`);
+            if (display) display.value = formatDisplay(secondPicker.value);
+          }
+        }
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('.date-search-step').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const adultsInput = root.querySelector<HTMLInputElement>('.date-search-number');
+          if (!adultsInput) return;
+          const step = btn.dataset.step === 'up' ? 1 : -1;
+          adultsInput.value = String(Math.min(2, Math.max(1, Number(adultsInput.value) + step)));
+        });
+      });
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const pickersArr = Array.from(root.querySelectorAll<HTMLInputElement>('.date-search-picker'));
+        const checkIn = pickersArr[0]?.value;
+        const checkOut = pickersArr[1]?.value;
+        const adults = root.querySelector<HTMLInputElement>('.date-search-number')?.value ?? '1';
+        const room = root.querySelector<HTMLSelectElement>('.date-search-select')?.value ?? '';
+
+        if (!checkIn || !checkOut) {
+          const displays = root.querySelectorAll<HTMLInputElement>('.date-search-display');
+          displays.forEach((d) => {
+            if (!d.value) d.setCustomValidity('Please select a date');
+            d.reportValidity();
+          });
+          return;
+        }
+
+        const params = new URLSearchParams({ checkIn, checkOut, adults });
+        if (room) params.set('room', room);
+        window.location.href = `/contact?${params.toString()}`;
+      });
+
+      document.addEventListener('caber:select-room', ((event: CustomEvent<{ roomId: string; roomName: string }>) => {
+        const select = root.querySelector<HTMLSelectElement>('.date-search-select');
+        if (!select) return;
+        select.value = event.detail.roomName;
+        root.classList.add('is-highlighted');
+        setTimeout(() => root.classList.remove('is-highlighted'), 1200);
+      }) as EventListener);
+    });
+  }
+
+  initDateSearchWidgets();
+  document.addEventListener('astro:page-load', initDateSearchWidgets);
+</script>
+
+<style>
+  .date-search-widget {
+    background: #fff;
+    border: 1px solid rgba(61, 107, 79, 0.18);
+    border-radius: 0.75rem;
+    padding: 1.5rem 1.35rem 1.35rem;
+    width: 100%;
+    max-width: 17.5rem;
+    box-shadow: 0 4px 20px rgba(31, 42, 36, 0.08);
+  }
+
+  .date-search-title {
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    text-align: center;
+    margin: 0 0 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid rgba(61, 107, 79, 0.15);
+    letter-spacing: 0.01em;
+  }
+
+  .date-search-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .date-search-field label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-secondary);
+    margin-bottom: 0.3rem;
+    letter-spacing: 0.01em;
+  }
+
+  .date-search-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    border: 1px solid #d1d5db;
+    border-radius: 0.75rem;
+    background: #fff;
+    min-height: 2.65rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .date-search-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 0.6rem 2.25rem 0.6rem 0.7rem;
+    font-size: 0.875rem;
+    color: var(--color-secondary);
+    font-family: var(--font-body);
+    line-height: 1.4;
+  }
+
+  .date-search-display {
+    cursor: pointer;
+    letter-spacing: 0.04em;
+  }
+
+  .date-search-display::placeholder {
+    color: var(--color-muted);
+    letter-spacing: 0.06em;
+  }
+
+  .date-search-input:focus {
+    outline: none;
+  }
+
+  .date-search-input-wrap:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(61, 107, 79, 0.15);
+  }
+
+  .date-search-picker {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    z-index: 2;
+  }
+
+  .date-search-icon {
+    position: absolute;
+    right: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-primary);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .date-search-number {
+    padding-right: 2.35rem;
+    -moz-appearance: textfield;
+    position: relative;
+    z-index: 3;
+    background: #fff;
+  }
+
+  .date-search-number::-webkit-outer-spin-button,
+  .date-search-number::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .date-search-stepper .date-search-picker {
+    display: none;
+  }
+
+  .date-search-stepper-btns {
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid #d1d5db;
+    width: 1.85rem;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 3;
+    border-radius: 0 0.75rem 0.75rem 0;
+    overflow: hidden;
+  }
+
+  .date-search-step {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-surface);
+    border: none;
+    cursor: pointer;
+    color: var(--color-secondary);
+    padding: 0;
+  }
+
+  .date-search-step:hover {
+    background: rgba(61, 107, 79, 0.08);
+    color: var(--color-primary);
+  }
+
+  .date-search-step svg {
+    width: 0.5rem;
+    height: 0.3rem;
+  }
+
+  .date-search-step + .date-search-step {
+    border-top: 1px solid #d1d5db;
+  }
+
+  .date-search-submit {
+    margin-top: 0.35rem;
+    width: 100%;
+    border: none;
+    border-radius: 0.75rem;
+    background: var(--color-primary);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .date-search-submit:hover {
+    background: var(--color-primary-dark);
+  }
+
+  .date-search-select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%233d6b4f' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    padding-right: 2rem;
+  }
+
+  .date-search-widget.is-highlighted {
+    box-shadow:
+      0 4px 20px rgba(31, 42, 36, 0.08),
+      0 0 0 3px rgba(61, 107, 79, 0.25);
+  }
+
+  .date-search-widget.is-horizontal {
+    max-width: none;
+    padding: 1.1rem 1.25rem;
+    border-color: rgba(61, 107, 79, 0.15);
+    box-shadow: 0 4px 20px rgba(31, 42, 36, 0.06);
+  }
+
+  .date-search-widget.is-horizontal .date-search-form {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    align-items: end;
+    gap: 0.85rem 1rem;
+  }
+
+  .date-search-widget.is-horizontal .date-search-field {
+    min-width: 0;
+  }
+
+  .date-search-label-spacer {
+    display: block;
+    visibility: hidden;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+    line-height: 1.4;
+    user-select: none;
+  }
+
+  .date-search-field--action .date-search-submit {
+    width: 100%;
+    min-width: 7rem;
+    margin-top: 0;
+    min-height: 2.65rem;
+    height: 2.65rem;
+    padding: 0 1.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .date-search-widget.is-horizontal .date-search-submit {
+    flex: unset;
+    width: 100%;
+    align-self: unset;
+  }
+
+  @media (max-width: 767px) {
+    .date-search-widget.is-horizontal .date-search-form {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .date-search-label-spacer {
+      display: none;
+    }
+
+    .date-search-field--action .date-search-submit {
+      width: 100%;
+    }
+  }
+</style>

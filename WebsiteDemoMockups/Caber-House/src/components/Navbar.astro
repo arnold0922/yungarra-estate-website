@@ -1,0 +1,145 @@
+---
+import { navMain, site } from '../data/site';
+
+const currentPath = Astro.url.pathname;
+
+function isActive(href: string) {
+  if (href === '/') return currentPath === '/';
+  return currentPath === href || currentPath.startsWith(`${href}/`);
+}
+
+function isGroupActive(children: { href: string }[]) {
+  return children.some((child) => isActive(child.href));
+}
+---
+
+<header class="sticky top-0 z-50 border-b border-primary/10 bg-white/95 backdrop-blur-md">
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-6">
+    <a href="/" class="brand-mark inline-flex shrink-0 flex-col py-1 text-secondary no-underline">
+      <span class="text-2xl font-bold tracking-tight md:text-3xl">{site.name}</span>
+      <span class="text-xs font-semibold uppercase tracking-[0.2em] text-primary md:text-sm">Bed & Breakfast</span>
+    </a>
+
+    <nav class="hidden items-center gap-6 lg:flex" aria-label="Main">
+      {
+        navMain.map((item) =>
+          'children' in item && item.children ? (
+            <div class="nav-dropdown group relative">
+              <a
+                href={item.href}
+                class:list={[
+                  'nav-link inline-flex items-center gap-1 text-sm transition-colors hover:text-primary',
+                  isGroupActive(item.children) || isActive(item.href)
+                    ? 'nav-link-active text-primary'
+                    : 'font-medium text-secondary',
+                ]}
+                aria-current={isGroupActive(item.children) ? 'page' : undefined}
+              >
+                {item.label}
+                <svg class="h-3 w-3 opacity-60" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                  <path
+                    fill-rule="evenodd"
+                    d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.25a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.06z"
+                    clip-rule="evenodd"></path>
+                </svg>
+              </a>
+              <div class="nav-dropdown-panel invisible absolute left-1/2 top-full z-50 mt-2 min-w-[180px] -translate-x-1/2 py-3 opacity-0 transition-all group-hover:visible group-hover:opacity-100">
+                {
+                  item.children.map((child) => (
+                    <a
+                      href={child.href}
+                      class:list={[
+                        'block px-5 py-1.5 text-sm font-medium transition-colors hover:text-primary',
+                        isActive(child.href) ? 'text-primary font-semibold' : 'text-secondary',
+                      ]}
+                    >
+                      {child.label}
+                    </a>
+                  ))
+                }
+              </div>
+            </div>
+          ) : (
+            <a
+              href={item.href}
+              class:list={[
+                'nav-link text-sm transition-colors hover:text-primary',
+                isActive(item.href) ? 'nav-link-active text-primary' : 'font-medium text-secondary',
+              ]}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ),
+        )
+      }
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a
+        href={`tel:${site.phone}`}
+        class="hidden rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-dark sm:inline-flex"
+      >
+        Call {site.phoneDisplay}
+      </a>
+      <a href="/contact" class="btn-accent hidden text-sm md:inline-flex">Enquire</a>
+      <button
+        type="button"
+        id="mobile-menu-btn"
+        class="inline-flex rounded-lg border border-gray-200 p-2 lg:hidden"
+        aria-label="Open menu"
+        aria-expanded="false"
+      >
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="hidden border-t border-gray-100 bg-white px-4 py-4 lg:hidden">
+    <nav class="flex flex-col gap-1" aria-label="Mobile">
+      {
+        navMain.map((item) =>
+          'children' in item && item.children ? (
+            <details class="group">
+              <summary class="cursor-pointer list-none py-2 font-medium text-secondary marker:content-none hover:text-primary">
+                <span class="inline-flex items-center gap-1">
+                  {item.label}
+                  <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                    <path
+                      fill-rule="evenodd"
+                      d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.25a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.06z"
+                      clip-rule="evenodd"></path>
+                  </svg>
+                </span>
+              </summary>
+              <div class="ml-3 border-l-2 border-primary/20 pl-4">
+                {
+                  item.children.map((child) => (
+                    <a href={child.href} class="block py-2 text-sm text-secondary hover:text-primary">
+                      {child.label}
+                    </a>
+                  ))
+                }
+              </div>
+            </details>
+          ) : (
+            <a href={item.href} class="py-2 font-medium text-secondary hover:text-primary">{item.label}</a>
+          ),
+        )
+      }
+      <a href={`tel:${site.phone}`} class="btn-primary mt-2 text-center">Call {site.phoneDisplay}</a>
+      <a href={`mailto:${site.email}`} class="btn-outline mt-2 text-center">Email Sheryl</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const btn = document.getElementById('mobile-menu-btn');
+  const menu = document.getElementById('mobile-menu');
+  btn?.addEventListener('click', () => {
+    const open = menu?.classList.toggle('hidden') === false;
+    btn.setAttribute('aria-expanded', String(open));
+  });
+</script>

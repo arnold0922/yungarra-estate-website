@@ -1,0 +1,137 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { contact, site, socialLinks } from '../data/site';
+---
+
+<PageLayout
+  title={`Contact | ${site.name}`}
+  description="Contact Sheryl Dwyer at Caber House B&B — 0417 981 741 or caberhouse@icloud.com. 36 Ophir Road, Mount Barker WA."
+>
+  <section class="bg-surface">
+    <div class="mx-auto max-w-7xl px-4 py-16 md:px-6 md:py-20">
+      <p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Get in Touch</p>
+      <h1 class="mt-2 font-display text-4xl font-bold text-secondary md:text-5xl">{contact.title}</h1>
+      <p class="mt-6 max-w-2xl text-lg text-muted">{contact.intro}</p>
+    </div>
+  </section>
+
+  <section class="section-pad">
+    <div class="mx-auto grid max-w-7xl gap-12 px-4 md:grid-cols-2 md:px-6">
+      <div class="space-y-8">
+        <div class="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
+          <h2 class="font-display text-2xl font-bold text-secondary">{site.owner}</h2>
+          <p class="mt-2 text-muted">Host at Caber House Bed & Breakfast</p>
+
+          <div class="mt-6 space-y-4">
+            <div>
+              <p class="text-sm font-semibold uppercase tracking-wider text-primary">Phone</p>
+              <a href={`tel:${site.phone}`} class="mt-1 block font-display text-2xl font-bold text-secondary hover:text-primary">
+                {site.phoneDisplay}
+              </a>
+            </div>
+            <div>
+              <p class="text-sm font-semibold uppercase tracking-wider text-primary">Email</p>
+              <a href={`mailto:${site.email}`} class="mt-1 block text-lg text-secondary hover:text-primary">
+                {site.email}
+              </a>
+            </div>
+            <div>
+              <p class="text-sm font-semibold uppercase tracking-wider text-primary">Address</p>
+              <address class="mt-1 not-italic text-muted">
+                {site.address.street}<br />
+                {site.address.suburb}, {site.address.state} {site.address.postcode}
+              </address>
+            </div>
+          </div>
+
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href={`tel:${site.phone}`} class="btn-primary">Call Now</a>
+            <a href={socialLinks.googleMaps} target="_blank" rel="noopener noreferrer" class="btn-outline">
+              Directions
+            </a>
+          </div>
+        </div>
+
+        <p class="text-sm text-muted">{site.registration} · Caber House has disabled access</p>
+      </div>
+
+      <div class="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
+        <h2 class="font-display text-2xl font-bold text-secondary">Send an Enquiry</h2>
+        <p class="mt-2 text-sm text-muted">Fill in your details and we'll open your email client with a pre-filled message.</p>
+
+        <form id="contact-form" class="mt-6 space-y-4">
+          <div>
+            <label for="name" class="mb-1 block text-sm font-medium text-secondary">Your name</label>
+            <input type="text" id="name" name="name" required class="field-input" />
+          </div>
+          <div>
+            <label for="email" class="mb-1 block text-sm font-medium text-secondary">Email</label>
+            <input type="email" id="email" name="email" required class="field-input" />
+          </div>
+          <div>
+            <label for="dates" class="mb-1 block text-sm font-medium text-secondary">Preferred dates</label>
+            <input type="text" id="dates" name="dates" placeholder="e.g. 15–17 August 2026" class="field-input" />
+          </div>
+          <div>
+            <label for="room" class="mb-1 block text-sm font-medium text-secondary">Room preference</label>
+            <select id="room" name="room" class="field-input">
+              <option value="">No preference</option>
+              <option value="Twin Room">Twin Room</option>
+              <option value="Queen Room">Queen Room</option>
+            </select>
+          </div>
+          <div>
+            <label for="message" class="mb-1 block text-sm font-medium text-secondary">Message</label>
+            <textarea id="message" name="message" rows="4" required class="field-input" placeholder="Tell us about your stay..."></textarea>
+          </div>
+          <button type="submit" class="btn-primary w-full">Send Enquiry</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</PageLayout>
+
+<script define:vars={{ ownerEmail: site.email }}>
+  const form = document.getElementById('contact-form');
+  const datesInput = document.getElementById('dates');
+  const messageInput = document.getElementById('message');
+
+  const params = new URLSearchParams(window.location.search);
+  const checkIn = params.get('checkIn');
+  const checkOut = params.get('checkOut');
+  const adults = params.get('adults');
+  const roomParam = params.get('room');
+  const roomSelect = document.getElementById('room');
+
+  if (checkIn && checkOut && datesInput instanceof HTMLInputElement) {
+    const format = (iso) => {
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    };
+    datesInput.value = `${format(checkIn)} – ${format(checkOut)}`;
+  }
+
+  if (adults && messageInput instanceof HTMLTextAreaElement) {
+    messageInput.value = `Number of adults: ${adults}\n\n`;
+  }
+
+  if (roomParam && roomSelect instanceof HTMLSelectElement) {
+    roomSelect.value = roomParam;
+  }
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const name = data.get('name');
+    const email = data.get('email');
+    const dates = data.get('dates');
+    const room = data.get('room');
+    const message = data.get('message');
+
+    const subject = encodeURIComponent(`Caber House enquiry from ${name}`);
+    const body = encodeURIComponent(
+      `Name: ${name}\nEmail: ${email}\nPreferred dates: ${dates || 'Not specified'}\nRoom: ${room || 'No preference'}\n\n${message}`,
+    );
+    window.location.href = `mailto:${ownerEmail}?subject=${subject}&body=${body}`;
+  });
+</script>

@@ -1,0 +1,50 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { natureWalks, site } from '../data/site';
+---
+
+<PageLayout
+  title={`Nature walks | ${site.name}`}
+  description="Bush walks from Caber House — Mondurup Reserve orchids, Mt Barker Lookout, Porongurup Range and Stirling Range National Park."
+>
+  <section class="bg-surface">
+    <div class="mx-auto max-w-7xl px-4 py-16 md:px-6 md:py-20">
+      <p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Things to do</p>
+      <h1 class="mt-2 font-display text-4xl font-bold text-secondary md:text-5xl">{natureWalks.title}</h1>
+      <p class="mt-6 max-w-3xl text-lg text-muted">{natureWalks.intro}</p>
+    </div>
+  </section>
+
+  <section class="section-pad">
+    <div class="mx-auto grid max-w-7xl gap-12 px-4 md:grid-cols-2 md:px-6">
+      <div>
+        <h2 class="font-display text-3xl font-bold text-secondary">From Caber House</h2>
+        <div class="mt-6 space-y-6">
+          {
+            natureWalks.nearby.map((walk) => (
+              <div class="rounded-2xl border border-primary/15 bg-surface p-6">
+                <h3 class="font-display text-xl font-semibold text-secondary">{walk.title}</h3>
+                <p class="mt-3 text-muted">{walk.body}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div>
+        <h2 class="font-display text-3xl font-bold text-secondary">Further afield</h2>
+        <div class="mt-6 space-y-6">
+          {
+            natureWalks.further.map((walk) => (
+              <div class="rounded-2xl border border-gray-200 p-6">
+                <h3 class="font-display text-xl font-semibold text-secondary">{walk.title}</h3>
+                <p class="mt-3 text-muted">{walk.body}</p>
+              </div>
+            ))
+          }
+        </div>
+        <a href="/location" class="btn-primary mt-8 inline-flex">Explore the region</a>
+      </div>
+    </div>
+  </section>
+</PageLayout>

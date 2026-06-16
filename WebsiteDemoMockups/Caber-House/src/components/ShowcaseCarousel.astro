@@ -1,0 +1,280 @@
+---
+interface Photo {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+interface Props {
+  photos: readonly Photo[];
+  title?: string;
+  subtitle?: string;
+  intervalMs?: number;
+  transitionMs?: number;
+  variant?: 'overlay' | 'card';
+  showNavigation?: boolean;
+}
+
+const {
+  photos,
+  title,
+  subtitle,
+  intervalMs = 5000,
+  transitionMs = 2000,
+  variant = 'card',
+  showNavigation = true,
+} = Astro.props;
+
+const isOverlay = variant === 'overlay';
+const showHeader = Boolean(title || subtitle);
+---
+
+<section class="bg-surface section-pad" aria-label={title ?? 'Photo gallery'}>
+  <div class="mx-auto max-w-7xl px-4 md:px-6">
+    {
+      showHeader && (
+        <div class="text-center">
+          {subtitle && (
+            <p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">{subtitle}</p>
+          )}
+          {title && (
+            <h2
+              class={`font-display text-3xl font-bold tracking-tight text-secondary md:text-4xl ${subtitle ? 'mt-2' : ''}`}
+            >
+              {title}
+            </h2>
+          )}
+        </div>
+      )
+    }
+
+    <div
+      class:list={['showcase-carousel group relative', showHeader ? 'mt-10' : isOverlay ? 'mt-0' : 'mt-10']}
+      data-interval={intervalMs}
+      data-transition={transitionMs}
+      data-count={photos.length}
+      data-variant={variant}
+    >
+      <div
+        class:list={[
+          'showcase-viewport relative overflow-hidden',
+          isOverlay ? 'rounded-none bg-secondary shadow-xl' : 'rounded-2xl bg-white shadow-sm',
+        ]}
+        data-viewport
+      >
+        <div
+          class="showcase-track flex transition-transform ease-in-out will-change-transform"
+          data-track
+          style={`transition-duration: ${transitionMs}ms`}
+        >
+          {
+            photos.map((photo) => (
+              <figure
+                class="showcase-slide w-full shrink-0 grow-0 basis-full"
+                data-slide-caption={photo.caption ?? photo.alt}
+              >
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  class:list={[
+                    'w-full object-cover',
+                    isOverlay ? 'aspect-[16/10] max-h-[70vh]' : 'aspect-[16/10]',
+                  ]}
+                  loading="lazy"
+                  decoding="async"
+                />
+                {
+                  !isOverlay && photo.caption && (
+                    <figcaption class="border-t border-gray-100 px-5 py-4 text-center text-sm font-medium text-secondary">
+                      {photo.caption}
+                    </figcaption>
+                  )
+                }
+              </figure>
+            ))
+          }
+        </div>
+
+        {
+          isOverlay && (
+            <div class="showcase-overlay-bar absolute inset-x-0 bottom-0 flex items-center justify-between gap-4 bg-black/55 px-4 py-2.5 text-sm text-white">
+              <span class="showcase-caption min-w-0 truncate font-medium" data-caption>
+                {photos[0]?.caption ?? photos[0]?.alt}
+              </span>
+              <div class="flex shrink-0 items-center gap-3">
+                <button
+                  type="button"
+                  class="showcase-toggle flex h-8 w-8 items-center justify-center rounded transition hover:bg-white/15"
+                  aria-label="Pause slideshow"
+                  data-toggle
+                >
+                  <svg class="showcase-icon-pause h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
+                  </svg>
+                  <svg class="showcase-icon-play hidden h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 5v14l11-7L8 5z" />
+                  </svg>
+                </button>
+                <p data-counter aria-live="polite">
+                  <span data-current>1</span> / {photos.length}
+                </p>
+              </div>
+            </div>
+          )
+        }
+      </div>
+
+      {
+        showNavigation && (
+          <>
+            <button
+              type="button"
+              class="showcase-prev absolute top-1/2 left-3 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white/95 text-secondary shadow-sm transition hover:border-primary hover:text-primary md:left-5"
+              aria-label="Previous slide"
+              data-prev
+            >
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="showcase-next absolute top-1/2 right-3 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white/95 text-secondary shadow-sm transition hover:border-primary hover:text-primary md:right-5"
+              aria-label="Next slide"
+              data-next
+            >
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </>
+        )
+      }
+
+      {
+        !isOverlay && (
+          <p class="mt-5 text-center text-sm font-medium text-muted" data-counter aria-live="polite">
+            <span data-current>1</span> / {photos.length}
+          </p>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  function initShowcaseCarousels() {
+    document.querySelectorAll('.showcase-carousel').forEach((root) => {
+      const el = root;
+      if (el.dataset.ready === 'true') return;
+      el.dataset.ready = 'true';
+
+      const viewport = el.querySelector('[data-viewport]');
+      const track = el.querySelector('[data-track]');
+      const prev = el.querySelector('[data-prev]');
+      const next = el.querySelector('[data-next]');
+      const toggle = el.querySelector('[data-toggle]');
+      const counter = el.querySelector('[data-current]');
+      const caption = el.querySelector('[data-caption]');
+      const slides = Array.from(el.querySelectorAll('.showcase-slide'));
+      const count = Number(el.dataset.count ?? '0');
+      const intervalMs = Number(el.dataset.interval ?? '5000');
+      const isOverlay = el.dataset.variant === 'overlay';
+
+      if (!viewport || !track || count < 2) return;
+
+      let index = 0;
+      let playing = true;
+      let timer;
+      let touchStartX = 0;
+
+      const slideWidth = () => viewport.clientWidth;
+
+      const updateCaption = () => {
+        if (!caption || !isOverlay) return;
+        const slide = slides[index];
+        const text = slide?.dataset.slideCaption ?? slide?.querySelector('img')?.alt ?? '';
+        caption.textContent = text;
+      };
+
+      const updateToggle = () => {
+        if (!toggle) return;
+        toggle.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
+        toggle.querySelector('.showcase-icon-pause')?.classList.toggle('hidden', !playing);
+        toggle.querySelector('.showcase-icon-play')?.classList.toggle('hidden', playing);
+      };
+
+      const update = () => {
+        track.style.transform = `translate3d(-${index * slideWidth()}px, 0, 0)`;
+        if (counter) counter.textContent = String(index + 1);
+        updateCaption();
+      };
+
+      const goTo = (nextIndex) => {
+        index = (nextIndex + count) % count;
+        update();
+      };
+
+      const start = () => {
+        if (!playing) return;
+        stop();
+        timer = window.setInterval(() => goTo(index + 1), intervalMs);
+      };
+
+      const stop = () => {
+        if (timer) window.clearInterval(timer);
+        timer = undefined;
+      };
+
+      toggle?.addEventListener('click', () => {
+        playing = !playing;
+        updateToggle();
+        if (playing) start();
+        else stop();
+      });
+
+      prev?.addEventListener('click', () => {
+        goTo(index - 1);
+        start();
+      });
+
+      next?.addEventListener('click', () => {
+        goTo(index + 1);
+        start();
+      });
+
+      el.addEventListener('mouseenter', stop);
+      el.addEventListener('mouseleave', start);
+
+      el.addEventListener(
+        'touchstart',
+        (event) => {
+          touchStartX = event.touches[0]?.clientX ?? 0;
+        },
+        { passive: true },
+      );
+
+      el.addEventListener(
+        'touchend',
+        (event) => {
+          const touchEndX = event.changedTouches[0]?.clientX ?? 0;
+          const delta = touchStartX - touchEndX;
+          if (Math.abs(delta) < 40) return;
+          goTo(delta > 0 ? index + 1 : index - 1);
+          start();
+        },
+        { passive: true },
+      );
+
+      window.addEventListener('resize', update);
+
+      updateToggle();
+      update();
+      start();
+    });
+  }
+
+  initShowcaseCarousels();
+  document.addEventListener('astro:page-load', initShowcaseCarousels);
+</script>
